@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+SpeechRecognition
+gTTS
+starlette
+pydub
+playsound

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Audio or Text</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #f9f9f9;
+    }
+    h2 {
+      color: #333;
+    }
+    textarea {
+      width: 100%;
+      height: 100px;
+      margin-top: 10px;
+      padding: 8px;
+      font-size: 16px;
+      resize: none;
+    }
+    button {
+      margin: 10px 5px 0 0;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      background-color: #0078d7;
+      color: white;
+      cursor: pointer;
+    }
+    button:disabled {
+      background-color: #aaa;
+    }
+    .status {
+      margin-top: 15px;
+      padding: 10px;
+      background-color: #eaeaea;
+      border-radius: 5px;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h2>Send Audio or Text Message</h2>
+
+  <h3>🎙 Voice Recording</h3>
+  <button id="record">Start Recording</button>
+  <button id="stop" disabled>Stop</button>
+  <button id="sendAudio" disabled>Send Audio</button>
+
+  <h3>💬 Text Message</h3>
+  <textarea id="textInput" placeholder="Type your message here..."></textarea><br>
+  <button id="sendText">Send Text</button>
+
+  <div class="status" id="status"></div>
+
+  <script>
+    const apiURL = "https://gisintestaudiohardreboot-repo.pitunnel.com/upload_audio";
+    let mediaRecorder;
+    let audioChunks = [];
+
+    const recordBtn = document.getElementById("record");
+    const stopBtn = document.getElementById("stop");
+    const sendAudioBtn = document.getElementById("sendAudio");
+    const sendTextBtn = document.getElementById("sendText");
+    const statusDiv = document.getElementById("status");
+    const textInput = document.getElementById("textInput");
+
+    // 🎤 Start recording
+    recordBtn.onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.start();
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        recordBtn.disabled = true;
+        stopBtn.disabled = false;
+        statusDiv.textContent = "Recording...";
+      } catch (err) {
+        statusDiv.textContent = "Microphone access denied or unavailable.";
+      }
+    };
+
+    // 🛑 Stop recording
+    stopBtn.onclick = () => {
+      mediaRecorder.stop();
+      stopBtn.disabled = true;
+      sendAudioBtn.disabled = false;
+      statusDiv.textContent = "Recording stopped. Ready to send.";
+    };
+
+    // 📤 Send recorded audio
+    sendAudioBtn.onclick = async () => {
+      const textValue = textInput.value.trim();
+      if (textValue) {
+        statusDiv.textContent = "❌ Please send either audio or text, not both.";
+        return;
+      }
+
+      const blob = new Blob(audioChunks, { type: "audio/wav" });
+      const formData = new FormData();
+      formData.append("file", blob, "voice.wav");
+
+      statusDiv.textContent = "Uploading audio...";
+      try {
+        const res = await fetch(apiURL, { method: "POST", body: formData });
+        const data = await res.json();
+        statusDiv.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        statusDiv.textContent = "Error sending audio.";
+      }
+
+      // ✅ Reset to fresh state
+      recordBtn.disabled = false;
+      stopBtn.disabled = true;
+      sendAudioBtn.disabled = true;
+      audioChunks = []; // Flush audio data
+    };
+
+    // 📝 Send text input
+    sendTextBtn.onclick = async () => {
+      const textValue = textInput.value.trim();
+      if (!textValue) {
+        statusDiv.textContent = "❌ Please enter some text before sending.";
+        return;
+      }
+
+      if (audioChunks.length > 0) {
+        statusDiv.textContent = "❌ Please send either audio or text, not both.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("input_text", textValue);
+
+      statusDiv.textContent = "Uploading text...";
+      try {
+        const res = await fetch(apiURL, { method: "POST", body: formData });
+        const data = await res.json();
+        statusDiv.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        statusDiv.textContent = "Error sending text.";
+      }
+
+      // ✅ Reset after sending text
+      textInput.value = "";
+      audioChunks = [];
+      recordBtn.disabled = false;
+      stopBtn.disabled = true;
+      sendAudioBtn.disabled = true;
+    };
+  </script>
+</body>
+</html>
