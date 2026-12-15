@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EdgeVoice - Voice Communication</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+    <main class="container">
+        <header>
+            <h1>EdgeVoice</h1>
+            <p>Network-Based Voice Communication</p>
+        </header>
+
+        <section class="panel">
+            <h2>🎙 Voice Recording</h2>
+
+            <div class="controls">
+                <button id="record">Start Recording</button>
+                <button id="stop" disabled>Stop</button>
+                <button id="sendAudio" disabled>Send Audio</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>💬 Text Message</h2>
+
+            <textarea
+                id="textInput"
+                placeholder="Type your message here..."
+                maxlength="5000"
+            ></textarea>
+
+            <button id="sendText">Send Text</button>
+        </section>
+
+        <section class="panel">
+            <h2>Activity Status</h2>
+            <div id="status" class="status" role="status" aria-live="polite">
+                Ready to connect.
+            </div>
+        </section>
+
+        <footer>
+            <p>EdgeVoice Project</p>
+        </footer>
+    </main>
+</body>
+</html>

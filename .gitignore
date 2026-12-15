@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+
+.venv/
+venv/
+
+voice_files/
+audio_files/
+
+.env
+.vscode/
+.idea/
+*.log
+.DS_Store
+
+backend/main_backup.py
